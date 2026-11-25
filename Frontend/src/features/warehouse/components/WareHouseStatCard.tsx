@@ -1,14 +1,5 @@
-
-import {
-  Warehouse,
-  WarehouseIcon,
-  MapPin,
-  Building2,
-} from "lucide-react";
-
-import StatsCards, {
-  type IStatCard,
-} from "../../../components/common/StatCard";
+import {Warehouse, WarehouseIcon, MapPin, Building2 } from "lucide-react";
+import StatsCards, { type IStatCard } from "../../../components/common/StatCard";
 
 const WarehouseCards = () => {
   const warehouseStats: IStatCard[] = [

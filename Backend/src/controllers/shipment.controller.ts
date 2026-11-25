@@ -60,6 +60,13 @@ try {
             throw new ApiError(400, "this purchase order is already received or cancelled")
         }
 
+        if (PO.status !== PurchaseOrderStatus.APPROVED) {
+         throw new ApiError(
+        400,
+        "Only approved purchase orders can receive shipments"
+        );
+       }
+
         const warehouseId = PO.warehouseId
         const supplierId = PO.supplierId
     

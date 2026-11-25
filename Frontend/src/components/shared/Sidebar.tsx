@@ -20,7 +20,7 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
   ];
 
   const opLinks = [
-    { name: "Purchases", path: "/purchases", icon: ClipboardList },
+    { name: "Purchases", path: "/purchase-order", icon: ClipboardList },
     { name: "Shipments", path: "/shipments", icon: Truck },
     { name: "Orders", path: "/orders", icon: ShoppingCart },
     { name: "Invoices", path: "/invoices", icon: Receipt },

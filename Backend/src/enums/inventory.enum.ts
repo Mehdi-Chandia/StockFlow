@@ -1,5 +1,5 @@
 
 export enum InventoryStatus{
     ACTIVE = "ACTIVE",
-    INACTIVE = "IINACTIVE"
+    INACTIVE = "INACTIVE"
 }

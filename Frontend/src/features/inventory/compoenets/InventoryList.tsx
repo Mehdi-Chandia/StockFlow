@@ -1,20 +1,10 @@
 import { useEffect, useState } from "react";
-import type {
-  IInventoryWithAggregation,
-  InventoryFilters,
-  InventoryPagination,
-  InventoryStatus,
+import type { IInventoryWithAggregation, InventoryFilters, InventoryPagination, InventoryStatus,
 } from "../types/inventory";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { getInventories } from "../services/inventoryService";
-import {
-  Package,
-  MapPin,
-  ChevronLeft,
-  ChevronRight,
-  MoreVertical,
-} from "lucide-react";
+import { Package, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface InventoryListProps {

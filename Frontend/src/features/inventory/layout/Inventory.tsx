@@ -18,8 +18,8 @@ const Inventory = () => {
   const [statusModal, setStatusModal] = useState<{inventory:IInventoryWithAggregation, status: InventoryStatus} | null>(null)
   const [updatedInventory, setUpdatedInventory]= useState<{inventoryId: string, status: InventoryStatus} | null>(null)
 
-  const handleFilterChange=(filters: InventoryFilters)=>{
-    setFilters(filters)
+  const handleFilterChange=(filter: InventoryFilters)=>{
+    setFilters(filter)
     setPage(1)
   }
 

@@ -19,6 +19,7 @@ import CreateWareHousePage from "../features/warehouse/pages/CreateWareHousePage
 import ViewInventoryPage from "../features/inventory/pages/ViewInventoryPage"
 import EditInventoryPage from "../features/inventory/pages/AdjustInventoryPage"
 import CreateInventoryPage from "../features/inventory/pages/CreateInventoryPage"
+import PurchaseOrder from "../features/purchaseOrder/layout/PurchaseOrder"
 
 const AppRoutes = () => {
   return (
@@ -31,6 +32,8 @@ const AppRoutes = () => {
              <Route path="products" element={<Product/>}/>
              <Route path="inventory" element={<Inventory/>}/>
              <Route path="warehouse" element={<WareHousePage/>}/>
+             <Route path="purchase-order" element={<PurchaseOrder/>}/>
+
           </Route>
           {/* product's routes */}
           <Route path="/products/:productId" element={<ViewProductPage/>}/>

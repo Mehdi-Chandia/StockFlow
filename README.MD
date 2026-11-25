@@ -320,3 +320,20 @@ also added the view single inventory
 **Challenges:** Again it was the same thing like search and filter and pagination but it was a good experience to implement it again.
 
 ---
+
+
+### Day 19
+
+- After the inventory moved to the Purchase order module first designed its UI components then added their functionality with proper api calls and error handling and validation
+- added the search and filter functionality for purchase order list and also added the pagination for it
+- also handled the listing of POs with backend sending proper data after using the aggregation and lookup in the backend
+- then handled the different status actions of POs and integrated their APi calls
+
+
+
+**In Progress:** PO module.
+
+**Challenges:** Writing a proper aggregation and lookup in the backend was a bit complex and also handling the different stauts actions of POs was interesting.
+
+---
+

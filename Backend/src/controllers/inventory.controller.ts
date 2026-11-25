@@ -92,7 +92,6 @@ export const getInventory= AsyncHandler(async (req:Request, res:Response)=>{
     )
 })
 
-
 // get inventory for a specific warehouse handler 
 export const inventoryOfWarehouse = AsyncHandler( async (req:Request, res:Response)=>{
     const {warehouseId} = req.params;
@@ -113,7 +112,6 @@ export const inventoryOfWarehouse = AsyncHandler( async (req:Request, res:Respon
 
 })
 
-
 // get inventory for specific product 
 export const inventoryOfProduct = AsyncHandler( async (req:Request, res:Response)=>{
     const {productId} = req.params;
@@ -133,7 +131,6 @@ export const inventoryOfProduct = AsyncHandler( async (req:Request, res:Response
     )
 
 })
-
 
 // update reorder level of inventory
 export const updateReorderLevel= AsyncHandler( async (req:Request, res:Response)=>{
@@ -178,7 +175,6 @@ export const updateReorderLevel= AsyncHandler( async (req:Request, res:Response)
     )
 
 })
-
 
 // update status handler
 export const updateInventoryStatus= AsyncHandler( async (req:Request, res:Response)=>{
@@ -225,7 +221,6 @@ export const updateInventoryStatus= AsyncHandler( async (req:Request, res:Respon
         new ApiResponse(200, "status updated successfully!", updated)
     )
 })
-
 
 // adjust inventory handler
 export const adjustInventory= AsyncHandler(async (req:Request, res:Response)=>{
@@ -326,7 +321,6 @@ await createAuditLog(auditLogData);
     )
 
 })
-
 
 // get inventory by filtering and searching using aggregation pipeline
 export const getInventories= AsyncHandler(async (req: Request, res: Response)=>{

@@ -62,10 +62,10 @@ const purchaseOrderSchema= new mongoose.Schema<IPurchaseOrder>({
         enum: Object.values(PurchaseOrderStatus),
         required: true
     }
-})
+},{timestamps: true})
 
 purchaseOrderSchema.index({
-    warehouseId: 1, supplier: 1
+    warehouseId: 1, supplierId: 1
 })
 
 const PurchaseOrder= mongoose.model<IPurchaseOrder>("PurchaseOrder", purchaseOrderSchema)
