@@ -109,7 +109,7 @@ export const createProduct= AsyncHandler( async (req:Request, res:Response)=>{
 export const listProducts= AsyncHandler( async (req:Request, res:Response)=>{
     const {search, brand, category, status}=req.query;
 
-    console.log("query params received ",search, brand, category, status );
+    // console.log("query params received ",search, brand, category, status );
     
     const {page, limit, skip}= pagination({Page: req.query.page?.toString(), Limit: req.query.limit?.toString()})
     

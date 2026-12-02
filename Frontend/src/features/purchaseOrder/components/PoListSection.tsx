@@ -1,9 +1,6 @@
 
 import { useEffect, useState } from "react";
-import type {
-    IPurchaseOrderList,
-    PoFilters,
-    POPagination
+import type { IPurchaseOrderList, PoFilters, POPagination, PurchaseOrderStatus
 } from "../types/PurchaseOrder";
 import { getPOs } from "../services/purchaseOrder";
 import POStatusMenu, { type POAction } from "./PoStatusMenu";
@@ -16,6 +13,10 @@ interface Props {
     filters: PoFilters;
     onPOAction: (po: IPurchaseOrderList, action: POAction) => void;
     onView: (po: IPurchaseOrderList) => void;
+    updatedPO: {
+        poId: string,
+        status: PurchaseOrderStatus
+    }
 }
 
 const PoListSection = ({
@@ -23,7 +24,8 @@ const PoListSection = ({
     setPage,
     filters,
     onPOAction,
-    onView
+    onView,
+    updatedPO
 }: Props) => {
 
     const [loading, setLoading] = useState(false);
@@ -56,9 +58,22 @@ const PoListSection = ({
         }
     };
 
+    // runs to fetch the POs
     useEffect(() => {
         fetchPOs();
     }, [page, filters.search, filters.warehouseId, filters.status]);
+
+    // update the POs whenever PO status changes
+    useEffect(() => {
+        if (!updatedPO) return;
+    setPurchaseOrders((current)=>
+        current.map((po)=>
+            po._id === updatedPO.poId ?
+          {...po, status: updatedPO.status} :
+          po
+        )
+    )
+    }, [updatedPO])
 
     const getStatusStyle = (status: string) => {
         switch (status) {

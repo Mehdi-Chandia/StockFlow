@@ -10,7 +10,7 @@ export interface WareHouseResponse{
 // get all warehouses handler
 export const getWareHouses= async(page:number, limit: number, filters: WareHouseFilters):
 Promise<WareHouseResponse>=>{
-    const response=await api.get("/warehouse/all",{
+    const response=await api.get("/warehouse/list",{
         params:{
             page,
             limit,
@@ -18,10 +18,17 @@ Promise<WareHouseResponse>=>{
             status: filters.status || undefined
         }
     })
-    console.log(response.data.data);
+    // console.log(response.data.data);
     
     return response.data.data;
 }
+
+// New function for Create PO page
+export const getWarehousesForPO = async () => {
+  const response = await api.get("/warehouse/list");
+
+  return response.data;
+};
 
 // list warehouses without any user querys
 export const listWareHouses= async():

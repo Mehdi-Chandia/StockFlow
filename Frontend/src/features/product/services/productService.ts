@@ -48,6 +48,13 @@ export const getProducts= async (page: number, limit: number, filters: ProductFi
     return response.data.data;
 }
 
+// get products for PO
+export const getProductsForPO = async () => {
+  const response = await api.get("/products/list");
+  
+  return response.data;
+};
+
 // list products without any user querys
 export const listProducts= async ():
  Promise<ProductResponse>=>{

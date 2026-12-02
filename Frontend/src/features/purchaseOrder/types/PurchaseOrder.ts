@@ -8,6 +8,7 @@ export interface PoFilters{
 
 export enum PurchaseOrderStatus{
     DRAFT= "DRAFT",
+    SUBMITTED="SUBMITTED",
     PENDING = "PENDING",
     APPROVED = "APPROVED",
     CANCELLED = "CANCELLED",

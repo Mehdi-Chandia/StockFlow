@@ -41,7 +41,7 @@ export const createPurchaseOrder = AsyncHandler(
       items,
       createdBy: req.user.id,
       expectedAt,
-      status: PurchaseOrderStatus.PENDING,
+      status: PurchaseOrderStatus.DRAFT,
     });
 
     if (!newPO) {
@@ -368,7 +368,7 @@ export const submitPurchaseOrder= AsyncHandler(async (req: Request, res: Respons
     throw new ApiError(400, "Only draft POs can be submitted")
   }
 
-  PO.status= PurchaseOrderStatus.SUBMIT;
+  PO.status= PurchaseOrderStatus.SUBMITTED;
   await PO.save()
 
   return res.json(

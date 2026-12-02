@@ -5,8 +5,8 @@ import { createWareHouse, getAllWareHouses, getWareHouse, updateWareHouse, updat
 const router= express.Router();
 
 
+router.get("/list",verifyToken, getAllWareHouses)
 router.post("/create", verifyToken, createWareHouse)
-router.get("/all",verifyToken, getAllWareHouses)
 router.get("/:wareHouseId", verifyToken, getWareHouse)
 router.patch("/:wareHouseId/status", verifyToken, updateWHstatus)
 router.patch("/:wareHouseId/update", verifyToken, updateWareHouse)

@@ -1,4 +1,5 @@
 import api from "../../../services/api"
+import type { CreatePoFormData } from "../schemas/purchaseOrder";
 import type { PoFilters, PurchaseOrderStatus } from "../types/PurchaseOrder";
 
 // get POs handler
@@ -40,6 +41,13 @@ export const cancelPO= async (poId: string)=>{
 // approve status handler
 export const approvePO= async (poId: string)=>{
     const response= await api.patch(`/purchase-order/${poId}/approve`)
+
+    return response.data;
+}
+
+// create PO handler
+export const createPO= async (data: CreatePoFormData)=>{
+    const response= await api.post("/purchase-order/create", data)
 
     return response.data;
 }

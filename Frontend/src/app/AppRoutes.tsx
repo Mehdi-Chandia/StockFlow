@@ -20,11 +20,14 @@ import ViewInventoryPage from "../features/inventory/pages/ViewInventoryPage"
 import EditInventoryPage from "../features/inventory/pages/AdjustInventoryPage"
 import CreateInventoryPage from "../features/inventory/pages/CreateInventoryPage"
 import PurchaseOrder from "../features/purchaseOrder/layout/PurchaseOrder"
+import ViewPO from "../features/purchaseOrder/pages/ViewPO"
+import CreatePO from "../features/purchaseOrder/pages/CreatePO"
+import Supplier from "../features/supplier/layout/Supplier"
 
 const AppRoutes = () => {
   return (
    
-        <Routes>
+      <Routes>
             {/* <Route path="/" element={<Home/>}/> */}
         <Route element={<ProtectedRoute/>}>
           <Route path="/" element= {<DashboardLayout/>}>
@@ -33,6 +36,7 @@ const AppRoutes = () => {
              <Route path="inventory" element={<Inventory/>}/>
              <Route path="warehouse" element={<WareHousePage/>}/>
              <Route path="purchase-order" element={<PurchaseOrder/>}/>
+             <Route path="suppliers" element={<Supplier/>}/>
 
           </Route>
           {/* product's routes */}
@@ -47,6 +51,9 @@ const AppRoutes = () => {
           <Route path="/inventory/:inventoryId" element={<ViewInventoryPage/>}/>
           <Route path="/inventory/:inventoryId/edit" element={<EditInventoryPage/>}/>
           <Route path="/inventory/create" element={<CreateInventoryPage/>}/>
+          {/* PO routes */}
+          <Route path="/purchase-order/:poId" element={<ViewPO/>}/>
+          <Route path="/purchase-order/create" element={<CreatePO/>}/>
 
         </Route>
           <Route path="/login" element={<LoginPage/>}/>
@@ -54,7 +61,7 @@ const AppRoutes = () => {
           <Route path="/forgot-password" element={<ForgotPasswordPage/>}/>
           <Route path="/reset-password/:token" element={<ResetPasswordPage/>}/>
           <Route path="/create-user" element={<CreateUserPage/>}/>
-        </Routes>
+      </Routes>
    
   )
 }

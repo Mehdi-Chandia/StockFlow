@@ -24,6 +24,7 @@ const PurchaseOrder = () => {
     const [selectedPo, setSelectedPo]=useState<IPurchaseOrderList | null>(null)
     const [selectedAction, setSelectedAction]=useState<POAction | null>(null)
     const [actionLoading, setActionLoading]=useState(false)
+    const [updatedPO, setUpdatedPO]=useState<{poId:string, status:PurchaseOrderStatus} | null>(null)
 
     const navigate=useNavigate();
 
@@ -49,13 +50,25 @@ const PurchaseOrder = () => {
         switch (selectedAction) {
           case "SUBMIT":
             await submitPO(selectedPo._id);
+            setUpdatedPO({
+              poId: selectedPo._id,
+              status: PurchaseOrderStatus.SUBMITTED
+            })
             break;
 
           case "CANCEL":
             await cancelPO(selectedPo._id);
+            setUpdatedPO({
+              poId: selectedPo._id,
+              status: PurchaseOrderStatus.CANCELLED
+            })
             break;
           case "APPROVE":
             await approvePO(selectedPo._id);  
+            setUpdatedPO({
+              poId: selectedPo._id,
+              status: PurchaseOrderStatus.APPROVED
+            })
             break;
 
           default:
@@ -126,6 +139,7 @@ const PurchaseOrder = () => {
         filters={filters}
         onPOAction={handlePOAction}
         onView={(po) => navigate(`/purchase-order/${po._id}`)}
+        updatedPO={updatedPO}
         />
       </section>
     </div>

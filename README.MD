@@ -337,3 +337,19 @@ also added the view single inventory
 
 ---
 
+
+### Day 20
+
+- After handling the status actions of POs moved to its other pages like create PO page and view single PO page
+- after that moved to the Suppliers module added its basic structure and designed its UI components
+- then added the actual values of those components integrated the search and filter functionality 
+- after that added the suppliers lisitng which lists the suppliers with filtering and pagination
+- all these pages are also connected with their actual API calls and backend 
+
+
+**In Progress:** Supplier module.
+
+**Challenges:** The PO was a bit different from others as it had different status but the Supplier module is also similar to what we have been doing so far.
+
+---
+

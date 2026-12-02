@@ -1,7 +1,7 @@
 
 export enum PurchaseOrderStatus{
     DRAFT= "DRAFT",
-    SUBMIT="SUBMIT",
+    SUBMITTED="SUBMITTED",
     PENDING = "PENDING",
     APPROVED = "APPROVED",
     CANCELLED = "CANCELLED",

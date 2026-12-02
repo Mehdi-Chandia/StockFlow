@@ -1,8 +1,5 @@
 
-import {
-  TrendingUp,
-  TrendingDown,
-  type LucideIcon,
+import { TrendingUp, TrendingDown, type LucideIcon,
 } from "lucide-react";
 
 export interface IStatCard {

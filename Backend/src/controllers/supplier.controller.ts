@@ -4,7 +4,7 @@ import { getSuppliersValidationSchema, supplierValidationSchema } from "../valid
 import { formatZodErrors } from "../utils/formatZodErrors.js";
 import ApiError from "../utils/ApiError.js";
 import Supplier from "../models/supplier.model.js";
-import { SupplierStatus } from "../enums/supplier.enum.js";
+import { SupplierCategory, SupplierStatus } from "../enums/supplier.enum.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import { updateSupplierValidationSchema } from "../validations/supplier.validation.js";
 import { pagination } from "../utils/pagination.js";
@@ -81,21 +81,27 @@ export const getSupplier= AsyncHandler(async (req: Request, res: Response)=>{
     )
 });
 
-// inactivate supplier
-export const inactivateSupplier= AsyncHandler(async (req: Request, res: Response)=>{
+// update status
+export const updateStatus= AsyncHandler(async (req: Request, res: Response)=>{
     const {supplierId}= req.params; 
+    const {status}= req.body;
+
+    if (status && !Object.values(SupplierStatus).includes(status as SupplierStatus)) {
+        throw new ApiError(400, "invalid status type")
+    }
 
     if (!supplierId) {
         throw new ApiError(400, "supplierId is required")
     }
 
     const supplier= await Supplier.findById(supplierId);
+    const oldStatus= supplier?.status;
 
     if (!supplier) {
         throw new ApiError(404, "supplier not found")
     }
 
-    supplier.status= SupplierStatus.INACTIVE;
+    supplier.status= status;
 
     await supplier.save();
 
@@ -107,8 +113,8 @@ export const inactivateSupplier= AsyncHandler(async (req: Request, res: Response
         performedBy: req.user.id,
         changes:{
             status:{
-                old: SupplierStatus.ACTIVE,
-                new: SupplierStatus.INACTIVE
+                old: oldStatus,
+                new: status
             }
         }
     }
@@ -116,7 +122,7 @@ export const inactivateSupplier= AsyncHandler(async (req: Request, res: Response
     await createAuditLog(auditLogData)
 
     return res.status(200).json(
-        new ApiResponse(200, "supplier inactivated", supplier)
+        new ApiResponse(200, "status updated successfully", supplier)
     )
 });
 
@@ -164,44 +170,44 @@ export const updateSupplier= AsyncHandler(async (req: Request, res: Response)=>{
 
 // get suppliers with pagination and filtering
 export const getSuppliers= AsyncHandler(async (req: Request, res: Response)=>{
-    const {name, companyName, categories, city, status}= req.query;
+    const {search, category, status}= req.query;
 
-    const validation= getSuppliersValidationSchema.safeParse(req.query);
-    if (!validation.success) {
-        const errors= formatZodErrors(validation.error)
-
-        throw new ApiError(400, "validation failed", errors)
+    if (status && !Object.values(SupplierStatus).includes(status as SupplierStatus)) {
+        throw new ApiError(400, "invalid status type")
     }
 
+    if (category && !Object.values(SupplierCategory).includes(category as SupplierCategory)) {
+        throw new ApiError(400, "invalid category type")
+    }
 
     const {page, limit, skip}= pagination({
         Page:req.query.page?.toString(), 
         Limit:req.query.limit?.toString()
     })
 
-    const filter:any={}
+    const filter:Record<string, unknown>={};
 
-    if (name) {
-        filter.name= name
+    if (status) {
+        filter.status= status
     }
-    if (companyName) {
-        filter.companyName= companyName
+    if (category) {
+        filter.categories= category
     }
-    if (city) {
-        filter.city= city
-    }
-    if (categories) {
-        filter.categories= categories
+
+    if (search) {
+        const searchTerm= search.toString().trim()
+
+        filter.$or=[
+            {city: { $regex: searchTerm, $options: "i" }},
+            {companyName: { $regex: searchTerm, $options: "i" }},
+            {name: { $regex: searchTerm, $options: "i" }}
+        ]
     }
 
     const suppliers= await Supplier.find(filter)
     .sort({createdAt: -1})
     .skip(skip)
     .limit(limit)
-
-    if (suppliers.length === 0) {
-        throw new ApiError(400, "invalid details provided no supplier found")
-    }
 
     const totalRecords= await Supplier.countDocuments(filter)
     const totalPages= Math.ceil(totalRecords/limit)
@@ -221,7 +227,7 @@ export const getSuppliers= AsyncHandler(async (req: Request, res: Response)=>{
     }
 
     return res.status(200).json(
-        new ApiResponse(200, "suppliers found", data)
+        new ApiResponse(200, suppliers.length > 0 ? "suppliers found" : "suppliers not found", data)
     )
 
 })

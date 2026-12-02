@@ -11,6 +11,7 @@ import stockMovementsRoutes from "./routes/stockMovements.routes.js"
 import auditLogRoutes from "./routes/auditLog.routes.js"
 import purchaseOrderRoutes from "./routes/purchaseOrder.routes.js"
 import shipmentRoutes from "./routes/shipment.routes.js"
+import supplierRoutes from "./routes/supplier.routes.js"
 import { globalRateLimiter } from './middlewares/rateLimit.middleware.js'
 import cors from "cors";
 
@@ -19,6 +20,7 @@ const app: Express= express()
 // built in middlewares 
 app.use(express.json({limit:'16kb'}))
 app.use(cookieParser()) 
+
 app.use(globalRateLimiter)
 app.use(cors({
     origin:process.env.FRONTEND_URL,
@@ -43,6 +45,8 @@ app.use("/api/audit-logs", auditLogRoutes)
 app.use("/api/purchase-order", purchaseOrderRoutes)
 // shipment routes
 app.use("/api/shipment", shipmentRoutes)
+// supplier routes
+app.use("/api/supplier", supplierRoutes)
 
 
 app.get("/health-check", (req: Request, res: Response):void =>{
