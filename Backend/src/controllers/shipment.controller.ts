@@ -5,7 +5,7 @@ import { formatZodErrors } from "../utils/formatZodErrors.js";
 import ApiError from "../utils/ApiError.js";
 import PurchaseOrder from "../models/purchaseOrder.model.js";
 import { PurchaseOrderStatus } from "../enums/purchaseOrder.enum.js";
-import mongoose from "mongoose";
+import mongoose, { type PipelineStage } from "mongoose";
 import Shipment from "../models/shipment.model.js";
 import { generateShipmentNumber } from "../utils/generateShipmentNum.js";
 import Inventory from "../models/inventory.model.js";
@@ -347,6 +347,157 @@ export const getShipments= AsyncHandler(async (req: Request, res: Response)=>{
 
     return res.status(200).json(
         new ApiResponse(200, "shipments found", data)
+    )
+
+})
+
+export const listShipments= AsyncHandler(async (req: Request, res: Response)=>{
+    const{warehouseId, search}= req.query;
+    const {page, limit, skip}= pagination({Page: req.query.page?.toString(), Limit: req.query.limit?.toString()})
+
+    if (warehouseId && !mongoose.isValidObjectId(warehouseId)) {
+        throw new ApiError(400, "invalid warehouseId")
+    }
+
+    const filter: Record<string, unknown>={}
+
+    if (warehouseId) {
+        filter.warehouseId= warehouseId;
+    }
+
+    const pipeline: PipelineStage[]=[
+        {
+            $match: filter
+        },
+        {
+            $lookup:{
+                from:"purchaseorders",
+                localField:"purchaseOrderId",
+                foreignField: "_id",
+                as:"PoDetails"
+            }
+        },
+        {
+            $lookup:{
+                from: "suppliers",
+                localField:"supplierId",
+                foreignField: "_id",
+                as: "SupplierDetails"
+            }
+        },
+        {
+            $lookup:{
+                from:"products",
+                localField:"items.productId",
+                foreignField: "_id",
+                as: "ProductDetails"
+            }
+        },
+        {
+            $lookup:{
+                from: "warehouses",
+                localField: "warehouseId",
+                foreignField:"_id",
+                as:"WareHouseDetails"
+            }
+        },
+        {
+            $unwind:"$PoDetails"
+        },
+        {
+            $unwind: "$SupplierDetails"
+        },
+        {
+            $unwind: "$WareHouseDetails"
+        }
+    ]
+
+    const searchTerm= search?.toString().trim();
+
+    if (searchTerm) {
+        pipeline.push({
+            $match:{
+                $or:[
+                    {"ProductDetails.name":{$regex: searchTerm, $options: "i"}},
+                    {"PoDetails.poId":{$regex: searchTerm, $options: "i"}},
+                    {"SupplierDetails.name":{$regex: searchTerm, $options: "i"}},
+                    {"shipmentNumber":{$regex: searchTerm, $options: "i"}},
+                ]
+            }
+        })
+    }
+
+    pipeline.push({
+        $addFields:{
+            items:{
+                $map:{
+                    input: "$items",
+                    as: "item",
+                    in:{
+                        $mergeObjects:[
+                            "$$item",
+                            {
+                                product:{
+                                    $arrayElemAt:[
+                                        {
+                                            $filter:{
+                                                input: "$ProductDetails",
+                                                as: "product",
+                                                cond:{
+                                                    $eq:[
+                                                        "$$product._id",
+                                                        "$$item.productId"
+                                                    ]
+                                                }                               
+                                            }
+                                        },
+                                        0
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    })
+
+    pipeline.push(
+        {
+            $sort:{createdAt: -1}
+        },
+        {
+            $facet:{
+                data:[
+                    {$skip: skip},
+                    {$limit: limit}
+                ],
+                totalCount: [
+                { $count: "total" }
+                ]
+            },
+        }
+    )
+
+    const result= await Shipment.aggregate(pipeline);
+    const shipments= result[0]?.data || []
+    const totalItems= result[0]?.totalCount[0]?.total || 0
+    const totalPages= Math.ceil(totalItems / limit)
+
+    return res.json(
+        new ApiResponse(200, "shipments fetched successfully",{
+            shipments,
+            pagination:{
+                totalItems,
+                totalPages,
+                page,
+                limit,
+                hasPrevPage: page > 1,
+                hasNextPage: page < totalPages
+
+            }
+        }
+        )
     )
 
 })

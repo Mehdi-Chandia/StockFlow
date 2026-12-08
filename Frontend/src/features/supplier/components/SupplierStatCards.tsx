@@ -1,11 +1,6 @@
-import {
-  Users,
-  UserCheck,
-  UserX,
-  Tags,
+import { Users, UserCheck, UserX, Tags,
 } from "lucide-react";
 import type { IStatCard } from "../../../components/common/StatCard";
-import StatCard from "../../../components/shared/StatCard";
 import StatsCards from "../../../components/common/StatCard";
 
 const supplierStats: IStatCard[] = [

@@ -1,15 +1,9 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Eye,
-  Power,
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
+import { Eye, Power, ChevronLeft, ChevronRight, Loader2,
 } from "lucide-react";
 import axios from "axios";
-
 import {
   SupplierStatus,
   type ISupplier,

@@ -23,6 +23,11 @@ import PurchaseOrder from "../features/purchaseOrder/layout/PurchaseOrder"
 import ViewPO from "../features/purchaseOrder/pages/ViewPO"
 import CreatePO from "../features/purchaseOrder/pages/CreatePO"
 import Supplier from "../features/supplier/layout/Supplier"
+import ViewSupplier from "../features/supplier/pages/ViewSupplier"
+import CreateSupplierPage from "../features/supplier/pages/CreateSupplierPage"
+import Shipment from "../features/shipment/layout/Shipment"
+import ViewShipment from "../features/shipment/pages/ViewShipment"
+import ReceiveShipmentPage from "../features/shipment/pages/ReceiveShipmentPage"
 
 const AppRoutes = () => {
   return (
@@ -37,6 +42,7 @@ const AppRoutes = () => {
              <Route path="warehouse" element={<WareHousePage/>}/>
              <Route path="purchase-order" element={<PurchaseOrder/>}/>
              <Route path="suppliers" element={<Supplier/>}/>
+             <Route path="shipments" element={<Shipment/>}/>
 
           </Route>
           {/* product's routes */}
@@ -54,6 +60,12 @@ const AppRoutes = () => {
           {/* PO routes */}
           <Route path="/purchase-order/:poId" element={<ViewPO/>}/>
           <Route path="/purchase-order/create" element={<CreatePO/>}/>
+          {/* Supplier routes */}
+          <Route path="/suppliers/create" element={<CreateSupplierPage/>}/>
+          <Route path="/suppliers/:supplierId" element={<ViewSupplier/>}/>
+          {/* shipment routes */}
+          <Route path="/shipments/:shipmentId" element={<ViewShipment/>}/>
+          <Route path="/shipments/receive/:poId" element={<ReceiveShipmentPage/>}/>
 
         </Route>
           <Route path="/login" element={<LoginPage/>}/>

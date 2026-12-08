@@ -119,8 +119,8 @@ export const getPurchaseOrders = AsyncHandler(
 
     const testPOs = await PurchaseOrder.find(filter);
 
-    console.log("Filter:", filter);
-    console.log("POs found before aggregation:", testPOs.length);
+    // console.log("Filter:", filter);
+    // console.log("POs found before aggregation:", testPOs.length);
 
     const pipeline: PipelineStage[] = [
       {
@@ -164,23 +164,26 @@ export const getPurchaseOrders = AsyncHandler(
       },
     ];
 
-    if (search) {
-      const serchTerm = search.toString().trim();
+ const searchTerm = search?.toString().trim();
 
-      pipeline.push({
-        $match: {
-          $or: [
-            { poId: serchTerm },
-            { "supplierDetails.name": serchTerm },
-            { "productDetails.name": serchTerm },
-            { "productDetails.sku": serchTerm },
-          ],
-        },
-      });
-    }
+if (searchTerm) {
+    const escapedSearch = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
     pipeline.push({
-      $facet: {
+        $match: {
+            $or: [
+                { poId: { $regex: escapedSearch, $options: "i" } },
+                { "supplierDetails.name": { $regex: escapedSearch, $options: "i" } },
+                { "productDetails.name": { $regex: escapedSearch, $options: "i" } },
+                { "productDetails.sku": { $regex: escapedSearch, $options: "i" } },
+            ],
+        },
+    });
+}
+
+    pipeline.push(
+      { $sort: { createdAt: -1 } },
+      { $facet: {
         data: [{ $skip: skip }, { $limit: limit }],
         totalCount: [{ $count: "totalRecords" }],
       },

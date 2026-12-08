@@ -5,8 +5,8 @@ interface PageHeaderProps{
     icon: LucideIcon,
     title: string,
     description: string,
-    buttonText: string,
-    buttonPath: string
+    buttonText?: string,
+    buttonPath?: string
 }
 
 const PageHeader = ({icon: Icon, title, description, buttonPath, buttonText}: PageHeaderProps) => {
@@ -30,10 +30,12 @@ const PageHeader = ({icon: Icon, title, description, buttonPath, buttonText}: Pa
           <span className="text-white">Stock</span> Flow
         </h3>
       </div>
-        <button 
+      {buttonPath && buttonText && (
+          <button 
         onClick={()=> navigateTo(buttonPath)}
          className="bg-[#06B6D4] px-4 py-2 rounded-md hover:bg-[#06B6D4]/70 
         transition-all duration-200">{buttonText}</button>
+      )}
     </div>
   )
 }

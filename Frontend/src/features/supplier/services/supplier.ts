@@ -1,4 +1,5 @@
 import api from "../../../services/api"
+import type { CreateSupplierData } from "../schemas/supplier";
 import type { SupplierFilters, SupplierStatus } from "../types/supplier";
 
 
@@ -18,7 +19,7 @@ export const getSupplier= async (supplierId: string)=>{
 
 // update status
 export const updateSupplierStatus= async (supplierId: string, status: SupplierStatus)=>{
-    const response= await api.patch(`/supplier/${supplierId}/status/update`)
+    const response= await api.patch(`/supplier/${supplierId}/status/update`, {status})
 
     return response.data;
 }
@@ -34,6 +35,13 @@ export const listSuppliers=async (filters: SupplierFilters, page: number, limit:
             limit
         }
     })
+
+    return response.data;
+}
+
+// create supplier
+export const createSupplier= async (data: CreateSupplierData)=>{
+    const response= await api.post("/supplier/create", data);
 
     return response.data;
 }

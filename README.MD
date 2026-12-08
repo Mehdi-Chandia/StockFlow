@@ -353,3 +353,19 @@ also added the view single inventory
 
 ---
 
+### Day 21
+
+- Then added the create supplier page and finsihed the supplier module
+- then moved to the most important and a bit complex module the Shipments module
+- added its basic structure and designed its UI components
+- then divided the shipment module into two parts one is the shipments list and other is the receive shipment section
+- one section lists all the shipments with their status and other details and the other section is used to receive the shipments and update their status and also update the inventory and stock movements and audit logs
+- completed the list shipments section with its filtering and pagination
+
+
+**In Progress:** Shipmnent module.
+
+**Challenges:** handling two things in one module like shipments and POs together was really interesting thing to do the last part of this module which is receive shipments is also interesting part. 
+
+---
+

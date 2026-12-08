@@ -9,7 +9,7 @@ router.use(verifyToken);
 router.post("/create", isAdmin, createSupplier);
 router.get("/list", getSuppliers)
 router.get("/:supplierId", getSupplier);
-router.patch("/:supplierId/status/update", isAdmin, updateStatus)
+router.patch("/:supplierId/status/update", updateStatus)
 router.patch("/:supplierId/update", updateSupplier)
 
 export default router;
