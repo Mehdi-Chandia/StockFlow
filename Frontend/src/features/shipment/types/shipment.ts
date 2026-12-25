@@ -1,4 +1,11 @@
 
+export interface ShipmentStats{
+    totalShipments: number,
+    totalReceivedItems: number,
+    totalDamagedItems: number,
+    thisMonthShipments: number
+}
+
 export interface filters{
     search: string,
     warehouseId: string

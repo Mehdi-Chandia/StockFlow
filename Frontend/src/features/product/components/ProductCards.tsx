@@ -9,12 +9,19 @@ import {
 import StatsCards, {
   type IStatCard,
 } from "../../../components/common/StatCard";
+import type { ProductStats } from "../types/product";
 
-const ProductCards = () => {
+interface props{
+  stats: ProductStats
+}
+
+const ProductCards = ({stats}: props) => {
+  console.log("stats", stats);
+
   const productStats: IStatCard[] = [
     {
       title: "Total Products",
-      value: "1,284",
+      value: stats.totalProducts,
       change: 5.2,
       comparison: "vs last month",
       iconColor: "text-[#06B6D4]",
@@ -23,7 +30,7 @@ const ProductCards = () => {
     },
     {
       title: "Active Products",
-      value: "1,156",
+      value: stats.activeProds,
       change: 8.4,
       comparison: "vs last month",
       iconColor: "text-[#10B981]",
@@ -32,7 +39,7 @@ const ProductCards = () => {
     },
     {
       title: "Inactive Products",
-      value: "128",
+      value: stats.inactiveProds,
       change: -2.1,
       comparison: "vs last month",
       iconColor: "text-[#F59E0B]",
@@ -42,7 +49,7 @@ const ProductCards = () => {
     },
     {
       title: "Total Stock Value",
-      value: "$284,560",
+      value: `$${stats.totalStockValue}`,
       change: 6.7,
       comparison: "vs last month",
       iconColor: "text-[#8B5CF6]",

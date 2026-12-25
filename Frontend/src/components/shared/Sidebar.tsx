@@ -1,4 +1,4 @@
-import {LayoutDashboard ,Package, Boxes, Warehouse, ArrowLeftRight,ClipboardList,Truck,ShoppingCart,Receipt,Layers,Users,User,
+import {LayoutDashboard ,Package, Boxes, Warehouse, ArrowLeftRight,ClipboardList,Truck,ShoppingCart,Receipt,Layers,Users,User, History,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../features/auth/context/AuthContext";
@@ -28,7 +28,8 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
 
   const managementLinks = [
     { name: "Users", path: "/users", icon: User },
-    { name: "Audit Logs", path: "/audit-logs", icon: ArrowLeftRight },
+    { name: "Audit Logs", path: "/audit-logs", icon: History },
+    { name: "Stock Movements", path: "/stock-movements", icon: ArrowLeftRight },
   ];
 
   return (

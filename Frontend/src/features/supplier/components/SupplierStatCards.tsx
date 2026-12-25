@@ -2,11 +2,19 @@ import { Users, UserCheck, UserX, Tags,
 } from "lucide-react";
 import type { IStatCard } from "../../../components/common/StatCard";
 import StatsCards from "../../../components/common/StatCard";
+import type { SupplierStats } from "../types/supplier";
 
-const supplierStats: IStatCard[] = [
+interface props{
+  stats: SupplierStats
+}
+
+
+const SupplierStatCards = ({stats}: props) => {
+
+  const supplierStats: IStatCard[] = [
   {
     title: "Total Suppliers",
-    value: 120,
+    value: stats.totalSupp,
     icon: Users,
     iconColor: "text-cyan-400",
     iconBg: "bg-cyan-500/10",
@@ -14,7 +22,7 @@ const supplierStats: IStatCard[] = [
   },
   {
     title: "Active Suppliers",
-    value: 95,
+    value: stats.activeSupp,
     icon: UserCheck,
     iconColor: "text-emerald-400",
     iconBg: "bg-emerald-500/10",
@@ -22,7 +30,7 @@ const supplierStats: IStatCard[] = [
   },
   {
     title: "Inactive Suppliers",
-    value: 25,
+    value: stats.inactiveSupp,
     icon: UserX,
     iconColor: "text-red-400",
     iconBg: "bg-red-500/10",
@@ -30,7 +38,7 @@ const supplierStats: IStatCard[] = [
   },
   {
     title: "Product Categories",
-    value: 12,
+    value: stats.totalCategories,
     icon: Tags,
     iconColor: "text-purple-400",
     iconBg: "bg-purple-500/10",
@@ -38,8 +46,6 @@ const supplierStats: IStatCard[] = [
   },
 ];
 
-
-const SupplierStatCards = () => {
   return (
     <div>
         <StatsCards stats={supplierStats}/>

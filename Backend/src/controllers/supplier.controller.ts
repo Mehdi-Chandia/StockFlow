@@ -232,3 +232,51 @@ export const getSuppliers= AsyncHandler(async (req: Request, res: Response)=>{
 
 })
  
+// get stats
+export const getStats= AsyncHandler(async (req:Request, res:Response)=>{
+    const stats= await Supplier.aggregate([
+        {
+            $group:{
+                _id: null,
+
+                totalSupp:{
+                    $sum:1
+                },
+
+                activeSupp:{
+                    $sum:{
+                        $cond:[
+                            {$eq: ["$status", "ACTIVE"]},
+                            1,
+                            0
+                        ]
+                    }
+                },
+                inactiveSupp:{
+                    $sum:{
+                        $cond:[
+                            {$eq: ["$status", "INACTIVE"]},
+                            1,
+                            0
+                        ]
+                    }
+                },
+
+                totalCategories:{
+                    $sum: 1
+                }
+            }
+        }
+    ])
+
+    const result= stats[0] || {
+        totalSupp: 0,
+        activeSupp: 0,
+        inactiveSupp: 0,
+        totalCategories: 0
+    }
+
+    return res.json(
+        new ApiResponse(200, "supplier stats calculated", result)
+    )
+})

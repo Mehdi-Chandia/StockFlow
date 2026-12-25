@@ -7,7 +7,7 @@ import { getSuppliers } from "../../supplier/services/supplier";
 import { createPO } from "../services/purchaseOrder";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 interface SupplierOption {
   _id: string;
@@ -102,6 +102,7 @@ const CreatePO = () => {
     setItems(items.filter((_, i) => i !== index));
   };
 
+  const navigate= useNavigate()
   // Create PO
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +117,8 @@ const CreatePO = () => {
 
       const response = await createPO(payload);
       toast.success("Purchase Order created Successfully!")
-      console.log("Purchase order created:", response.data);
+      // console.log("Purchase order created:", response.data);
+      navigate("/purchase-order")
     } catch (error) {
       if (axios.isAxiosError(error)) {
         console.log("Error creating PO:", error.response?.data);

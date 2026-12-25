@@ -501,3 +501,88 @@ export const listShipments= AsyncHandler(async (req: Request, res: Response)=>{
     )
 
 })
+
+// get stats
+export const getShipmentStats = AsyncHandler(async (req: Request, res: Response) => {
+
+    const now = new Date();
+
+    const startOfMonth = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
+    );
+
+    const startOfNextMonth = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)
+    );
+
+    const stats = await Shipment.aggregate([
+        // Break items array into individual documents
+        {
+            $unwind: "$items"
+        },
+
+        // Calculate quantities for each shipment
+        {
+            $group: {
+                _id: "$_id",
+
+                totalReceivedItems: {
+                    $sum: "$items.receivedQty"
+                },
+
+                totalDamagedItems: {
+                    $sum: "$items.damagedQty"
+                },
+
+                thisMonth: {
+                    $max: {
+                        $cond: [
+                            {
+                                $and: [
+                                    { $gte: ["$receivedAt", startOfMonth] },
+                                    { $lt: ["$receivedAt", startOfNextMonth] }
+                                ]
+                            },
+                            1,
+                            0
+                        ]
+                    }
+                }
+            }
+        },
+
+        // Calculate overall shipment statistics
+        {
+            $group: {
+                _id: null,
+
+                totalShipments: {
+                    $sum: 1
+                },
+
+                totalReceivedItems: {
+                    $sum: "$totalReceivedItems"
+                },
+
+                totalDamagedItems: {
+                    $sum: "$totalDamagedItems"
+                },
+
+                thisMonthShipments: {
+                    $sum: "$thisMonth"
+                }
+            }
+        }
+    ]);
+
+    const result = stats[0] || {
+        totalShipments: 0,
+        totalReceivedItems: 0,
+        totalDamagedItems: 0,
+        thisMonthShipments: 0
+    };
+
+    return res.status(200).json(
+        new ApiResponse(200, "Shipment statistics calculated", result)
+    );
+});

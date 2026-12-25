@@ -1,11 +1,11 @@
 import  { Truck } from "lucide-react";
 import PageHeader from "../../../components/common/PageHeader";
 import SupplierStatCards from "../components/SupplierStatCards";
-import { useState } from "react";
-import { SupplierStatus, type ISupplier, type SupplierFilters } from "../types/supplier";
+import { useEffect, useState } from "react";
+import { SupplierStatus, type ISupplier, type SupplierFilters, type SupplierStats } from "../types/supplier";
 import SupplierSearchSection from "../components/SupplierSearchSection";
 import axios from "axios";
-import { updateSupplierStatus } from "../services/supplier";
+import { getSupplierStats, updateSupplierStatus } from "../services/supplier";
 import { toast } from "react-toastify";
 import ConfirmationModal from "../../../components/common/ConfirmationModal";
 import ListSuppliers from "../components/ListSuppliers";
@@ -20,6 +20,12 @@ const Supplier = () => {
   const [statusModal, setStatusModal]=useState<{supplier: ISupplier, status: SupplierStatus} | null>(null)
   const [updatedSupplier, setUpdatedSupplier]=useState<{supplierId: string, status: SupplierStatus} | null>(null)
   const [loading, setLoading]= useState(false)
+  const [supplierStats, setSupplierStats]= useState<SupplierStats>({
+    totalSupp: 0,
+    activeSupp: 0,
+    inactiveSupp: 0,
+    totalCategories: 0
+  })
   
   const handleFilters=(filter: SupplierFilters)=>{
     setFilters(filter)
@@ -60,6 +66,21 @@ const handleConfirmStatus= async ()=>{
   }
 }
 
+  // get stats
+  useEffect(() => {
+    const getStats= async ()=>{
+      try {
+        const response = await getSupplierStats()
+        setSupplierStats(response.data)
+
+      } catch (error) {
+        if (axios.isAxiosError(error)) {
+          console.log("error while fetching supplier stats", error.response?.data);
+        }
+      }
+    }
+    getStats()
+  }, [])
 
   return (
     <div className="p-4 space-y-2">
@@ -91,7 +112,9 @@ const handleConfirmStatus= async ()=>{
       </section>
       {/* card stats */}
       <section>
-        <SupplierStatCards/>
+        <SupplierStatCards
+        stats={supplierStats}
+        />
       </section>
       {/* search section */}
       <section>

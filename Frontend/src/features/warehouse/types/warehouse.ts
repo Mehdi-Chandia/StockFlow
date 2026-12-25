@@ -14,6 +14,12 @@ export interface WarehouseI{
 }
 
 
+export interface WareHouseStats{
+     totalWH: number,
+     activeWH: number,
+     inactiveWH: number,
+     totalCities: number
+}
 
 export type WareHouseStatus= "ACTIVE" | "INACTIVE"
 

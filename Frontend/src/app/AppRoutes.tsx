@@ -28,6 +28,17 @@ import CreateSupplierPage from "../features/supplier/pages/CreateSupplierPage"
 import Shipment from "../features/shipment/layout/Shipment"
 import ViewShipment from "../features/shipment/pages/ViewShipment"
 import ReceiveShipmentPage from "../features/shipment/pages/ReceiveShipmentPage"
+import Order from "../features/orders/layout/Order"
+import CreateOrderPage from "../features/orders/pages/CreateOrderPage"
+import ViewOrderPage from "../features/orders/pages/ViewOrderPage"
+import Invoice from "../features/invoices/layout/Invoice"
+import ViewInvoicePage from "../features/invoices/pages/ViewInvoicePage"
+import User from "../features/user/layout/User"
+import ViewUserPage from "../features/user/pages/ViewUserPage"
+import AuditLog from "../features/audit-logs/layout/AuditLog"
+import ViewAuditLogPage from "../features/audit-logs/pages/ViewAuditLogPage"
+import StockMovement from "../features/stock-movements/layout/StockMovement"
+import ViewStockMovPage from "../features/stock-movements/pages/ViewStockMovPage"
 
 const AppRoutes = () => {
   return (
@@ -43,6 +54,11 @@ const AppRoutes = () => {
              <Route path="purchase-order" element={<PurchaseOrder/>}/>
              <Route path="suppliers" element={<Supplier/>}/>
              <Route path="shipments" element={<Shipment/>}/>
+             <Route path="orders" element={<Order/>}/>
+             <Route path="invoices" element={<Invoice/>}/>
+             <Route path="users" element={<User/>}/>
+             <Route path="audit-logs" element={<AuditLog/>}/>
+             <Route path="stock-movements" element={<StockMovement/>}/>
 
           </Route>
           {/* product's routes */}
@@ -66,6 +82,18 @@ const AppRoutes = () => {
           {/* shipment routes */}
           <Route path="/shipments/:shipmentId" element={<ViewShipment/>}/>
           <Route path="/shipments/receive/:poId" element={<ReceiveShipmentPage/>}/>
+          {/* order routes */}
+          <Route path="/orders/create" element={<CreateOrderPage/>}/>
+          <Route path="/orders/:orderId" element={<ViewOrderPage/>}/>
+          {/* invoice routes */}
+          <Route path="/invoices/:invoiceId/view" element={<ViewInvoicePage/>}/>
+          {/* users routes */}
+          <Route path="/users/create" element={<CreateUserPage/>}/>
+          <Route path="/users/:userId" element={<ViewUserPage/>}/>
+          {/* audit log routes */}
+          <Route path="/audit-logs/:auditId" element={<ViewAuditLogPage/>}/>
+          {/* stock movements routes */}
+          <Route path="/stock-movements/:id" element={<ViewStockMovPage/>}/>
 
         </Route>
           <Route path="/login" element={<LoginPage/>}/>

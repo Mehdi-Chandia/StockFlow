@@ -53,7 +53,7 @@ const handleFiltersChange = (filter: Partial<filters>) => {
         />
       </section>
       {/* POs waiting to be received */}
-      <section>
+      <section className="mt-2">
         <PendingPOList
         page={page}
         setPage={setPage}

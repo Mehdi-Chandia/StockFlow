@@ -5,7 +5,7 @@ const router= express.Router();
 
 router.use(verifyToken);
 
+router.get("/list", getAudits);
 router.get("/:auditId", getAudit);
-router.get("/", getAudits);
 
 export default router;

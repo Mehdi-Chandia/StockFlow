@@ -1,4 +1,11 @@
 
+export interface SupplierStats{
+  totalSupp: number,
+  activeSupp: number,
+  inactiveSupp: number,
+  totalCategories: number
+}
+
 export interface SupplierFilters{
     search: string,
     status:SupplierStatus | "",

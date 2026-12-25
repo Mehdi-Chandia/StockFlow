@@ -1,4 +1,10 @@
 
+export interface ProductStats{
+    totalProducts: number,
+    activeProds: number,
+    inactiveProds: number,
+    totalStockValue: number
+}
 
 export type IProductImage={
     url: string,

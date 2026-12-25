@@ -12,6 +12,7 @@ import auditLogRoutes from "./routes/auditLog.routes.js"
 import purchaseOrderRoutes from "./routes/purchaseOrder.routes.js"
 import shipmentRoutes from "./routes/shipment.routes.js"
 import supplierRoutes from "./routes/supplier.routes.js"
+import invoiceRoutes from "./routes/invoice.routes.js"
 import { globalRateLimiter } from './middlewares/rateLimit.middleware.js'
 import cors from "cors";
 
@@ -36,7 +37,7 @@ app.use("/api/products", productRoutes)
 // inventory routes
 app.use("/api/inventory", inventoryRoutes)
 // order routes
-app.use("/api/order", orderRoutes)
+app.use("/api/orders", orderRoutes)
 // stock movement routes
 app.use("/api/stock-movements", stockMovementsRoutes)
 // audit log routes
@@ -47,6 +48,8 @@ app.use("/api/purchase-order", purchaseOrderRoutes)
 app.use("/api/shipment", shipmentRoutes)
 // supplier routes
 app.use("/api/supplier", supplierRoutes)
+// invoice routes
+app.use("/api/invoice", invoiceRoutes)
 
 
 app.get("/health-check", (req: Request, res: Response):void =>{

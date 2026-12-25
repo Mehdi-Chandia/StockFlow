@@ -288,3 +288,51 @@ export const updateProduct= AsyncHandler(async (req:Request, res:Response)=>{
         new ApiResponse(200, "product updated successfully", updatedProduct)
     )
 })
+
+// get stats
+export const getStats=AsyncHandler(async (req: Request, res: Response)=>{
+    const stats= await Product.aggregate([
+        {
+            $group:{
+                _id: null,
+
+                totalProducts: {
+                    $sum:1
+                },
+
+                activeProds:{
+                    $sum:{
+                        $cond:[
+                            { $eq: ["$status", "ACTIVE"] },
+                            1,
+                            0
+                        ]
+                    }
+                },
+                inactiveProds:{
+                    $sum:{
+                        $cond:[
+                        {$eq: ["$status", "INACTIVE"]},
+                        1,
+                        0
+                    ]
+                    }
+                },
+                totalStockValue:{
+                    $sum: "$sellPrice"
+                }
+            }
+        }
+    ])
+
+     const result = stats[0] || {
+        totalProducts: 0,
+        activeProds: 0,
+        inactiveProds: 0,
+        totalStockValue: 0
+    };
+
+    return res.status(200).json(
+        new ApiResponse(200, "Product statistics calculated", result)
+    );
+})

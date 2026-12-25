@@ -1,4 +1,11 @@
 
+export interface PoStats{
+    totalPO: number,
+    pendingPO: number,
+    cancelledPO: number ,
+    receivedPO: number
+}
+
 export interface PoFilters{
     search: string,
     warehouseId: string,

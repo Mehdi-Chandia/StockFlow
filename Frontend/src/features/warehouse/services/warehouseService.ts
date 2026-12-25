@@ -33,7 +33,7 @@ export const getWarehousesForPO = async () => {
 // list warehouses without any user querys
 export const listWareHouses= async():
 Promise<WareHouseResponse>=>{
-    const response=await api.get("/warehouse/all",{
+    const response=await api.get("/warehouse/list",{
         params:{
             page: 1,
             limit: 50
@@ -69,6 +69,13 @@ export const createWarehouse= async (data: CreateWareHouseFormData)=>{
 // edit/update warehouse
 export const editWarehouse= async (wareHouseId: string, data: EditWareHouseFormData)=>{
     const response= await api.patch(`/warehouse/${wareHouseId}/update`, data)
+
+    return response.data;
+}
+
+// get stats
+export const getWareHouseStats= async ()=>{
+    const response= await api.get("/warehouse/stats")
 
     return response.data;
 }

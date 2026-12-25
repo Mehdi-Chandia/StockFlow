@@ -3,7 +3,7 @@ import { AsyncHandler } from "../utils/AsyncHandler.js";
 import { orderValidationSchema } from "../validations/order.validation.js";
 import { formatZodErrors } from "../utils/formatZodErrors.js";
 import ApiError from "../utils/ApiError.js";
-import mongoose from "mongoose";
+import mongoose, { type PipelineStage } from "mongoose";
 import Inventory from "../models/inventory.model.js";
 import Product from "../models/product.model.js";
 import Order from "../models/order.model.js";
@@ -30,11 +30,10 @@ export const createOrder = AsyncHandler(async (req: Request, res: Response) => {
   // create a session for transaction
   const session = await mongoose.startSession();
   try {
-    const { customerName, customerPhone, warehouseId, discount } = req.body;
+    const { customerName, customerPhone, warehouseId, discount, status } = req.body;
     const { items } = req.body;
     // console.log("data received ", req.body);
     
-
     if (items.length === 0) {
       throw new ApiError(400, "order items can't be empty");
     }
@@ -45,6 +44,10 @@ export const createOrder = AsyncHandler(async (req: Request, res: Response) => {
       const errors = formatZodErrors(validation.error);
 
       throw new ApiError(400, "validation failed ", errors);
+    }
+
+    if (status && status === OrderStatus.CANCELLED) {
+      throw new ApiError(400, "An order status can't be cancelled");
     }
     
 
@@ -165,7 +168,7 @@ export const createOrder = AsyncHandler(async (req: Request, res: Response) => {
           subtotal: subtotal,
           discount: Discount,
           total: total,
-          status: OrderStatus.PENDING,
+          status: status ?? OrderStatus.PENDING,
         },
       ],
       { session },
@@ -206,7 +209,7 @@ export const createOrder = AsyncHandler(async (req: Request, res: Response) => {
 
     // data to create invoice and save it into db 
     const data:IInvoice={
-      orderId: newOrder._id,
+      orderId: newOrder.orderId,
       invoiceId,
       warehouseId,
       items: Orders,
@@ -219,7 +222,7 @@ export const createOrder = AsyncHandler(async (req: Request, res: Response) => {
     }
 
     // create invoice
-    await createInvoice(data, session)
+    const invoice= await createInvoice(data, session)
 
     // data to create audit logs
     const auditLogData={
@@ -238,7 +241,13 @@ export const createOrder = AsyncHandler(async (req: Request, res: Response) => {
 
     return res
       .status(201)
-      .json(new ApiResponse(200, "order created successfully ", newOrder));
+      .json(new ApiResponse(200, "order created successfully ", {
+        order: newOrder,
+        invoice:{
+          _id: invoice._id,
+          invoiceId: invoice.invoiceId
+        }
+      }));
 
   } catch (error) {
     // abort the transaction in case of any error 
@@ -432,24 +441,15 @@ export const cancelOrder = AsyncHandler(async (req: Request, res: Response) => {
  }
 });
 
-// update order status
+// update order status to Received
 export const updateOrderStatus = AsyncHandler(async (req: Request, res: Response) => {
   const { orderId } = req.params;
-  const { status } = req.body;
-
-  if(!orderId || !status){
-    throw new ApiError(400, "order id or status not found")
-  }
-
-  if(!Object.values(OrderStatus).includes(status)){
-    throw new ApiError(400, "invalid status type")
-  }
 
     const updatedOrder= await Order.findByIdAndUpdate(
         orderId,
         {
             $set:{
-                status: status
+                status: OrderStatus.DELIVERED
             }
     }, {new: true})
 
@@ -462,7 +462,7 @@ export const updateOrderStatus = AsyncHandler(async (req: Request, res: Response
       entityType: AuditEntityType.ORDER,
       entityId: updatedOrder._id,
       performedBy: req.user.id,
-      reason: `updated order status to ${status}`
+      reason: `updated order status to ${OrderStatus.DELIVERED}`
     }
     await createAuditLog(auditLogData);
 
@@ -493,13 +493,13 @@ export const getOrder= AsyncHandler(async (req:Request, res:Response)=>{
 
 // get all the orders with pagination and filtering
 export const getOrders= AsyncHandler(async (req:Request, res:Response)=>{
-  const{warehouseId, status, customerPhone, salesManager}= req.query;
+  const{warehouseId, status, search}= req.query;
   const {page, limit, skip}=  
      pagination({Page:req.query.page?.toString(),
      Limit:req.query.limit?.toString()})
 
-  if ((warehouseId && !mongoose.isValidObjectId(warehouseId)) || (salesManager && !mongoose.isValidObjectId(salesManager))) {
-    throw new ApiError(400, "invalid IDs")
+  if ((warehouseId && !mongoose.isValidObjectId(warehouseId)) ) {
+    throw new ApiError(400, "invalid warehouse ID")
   }
 
   if (status && !Object.values(OrderStatus).includes(status as OrderStatus)) {
@@ -511,42 +511,128 @@ export const getOrders= AsyncHandler(async (req:Request, res:Response)=>{
   if (warehouseId) {
     filter.warehouseId= warehouseId
   }
-  if (salesManager) {
-    filter.salesManager= salesManager
-  }
   if (status) {
     filter.status= status
   }
-  if (customerPhone) {
-    filter.customerPhone= customerPhone
+
+  const pipeline: PipelineStage[]=[
+    {
+      $match: filter
+    },
+    {
+      $lookup:{
+        from:"users",
+        localField:"salesManager",
+        foreignField: "_id",
+        as: "managerDetails"
+      }
+    },
+   {
+     $unwind: {
+     path: "$managerDetails",
+     preserveNullAndEmptyArrays: true
+   }
+  }
+  ]
+
+  const searchTerm= search?.toString().trim()
+  if (searchTerm) {
+    pipeline.push(
+      {
+        $match:{
+          $or:[
+                { "customerName": { $regex: searchTerm, $options: "i" } },
+                { "managerDetails.name": { $regex: searchTerm, $options: "i" } },
+          ]
+        }
+      }
+    )
   }
 
-  const orders= await Order.find(filter)
-  .sort({createdAt: -1})
-  .skip(skip)
-  .limit(limit)
+  pipeline.push(
+      { $sort: { createdAt: -1 } },
+      { $facet: {
+        data: [{ $skip: skip }, { $limit: limit }],
+        totalCount: [{ $count: "totalRecords" }],
+      },
+    });
 
-  if (orders.length === 0) {
-    throw new ApiError(400, "no orders found with given data")
-  }
+    
 
-  const totalRecords= await Order.countDocuments(filter)
+  const result= await Order.aggregate(pipeline)
+  const orders= result[0]?.data ?? []
+  const totalRecords= result[0]?.totalCount[0]?.totalRecords ?? 0;
   const totalPages= Math.ceil(totalRecords/limit);
-  const hasNextPage= page < totalPages;
-  const hasPrevPage= page > 1;
 
-  const data={
-    orders,
-    totalRecords,
-    page,
-    limit,
-    totalPages,
-    hasNextPage,
-    hasPrevPage
-  }
+  const data = {
+        orders,
+        pagination: {
+          totalRecords,
+          totalPages,
+          limit,
+          skip,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
+      };
 
   return res.status(200).json(
     new ApiResponse(200, "orders found", data)
   )
 
+})
+
+// get stats
+export const getOrderStats= AsyncHandler(async (req: Request, res: Response)=>{
+
+  const stats= await Order.aggregate([
+        {
+            $group:{
+                _id: null,
+
+                totalOrders:{
+                    $sum:1
+                },
+
+                pendingOrders:{
+                    $sum:{
+                        $cond:[
+                            {$eq: ["$status", "PENDING"]},
+                            1,
+                            0
+                        ]
+                    }
+                },
+                cancelledOrders:{
+                    $sum:{
+                        $cond:[
+                            {$eq: ["$status", "CANCELLED"]},
+                            1,
+                            0
+                        ]
+                    }
+                },
+                deliveredOrders:{
+                    $sum:{
+                        $cond:[
+                            {$eq: ["$status", "DELIVERED"]},
+                            1,
+                            0
+                        ]
+                    }
+                },
+            }
+        }
+    ])
+
+    const result= stats[0] || {
+        totalOrders: 0,
+        pendingOrders: 0,
+        cancelledOrders: 0,
+        deliveredOrders: 0
+    }
+
+    return res.json(
+        new ApiResponse(200, "PO stats calculated", result)
+    )
 })

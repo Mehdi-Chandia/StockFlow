@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import type { IPurchaseOrder } from "../../purchaseOrder/types/PurchaseOrder";
@@ -214,7 +213,7 @@ const ReceiveShipmentPage = () => {
                             <div>
                                 <p className="text-xs text-slate-400">Warehouse</p>
                                 <p className="text-white mt-1">
-                                    {PO.warehouseDetails?.name || "N/A"}
+                                    {PO.warehouseId?.name || "N/A"}
                                 </p>
                             </div>
                         </div>
@@ -267,10 +266,6 @@ const ReceiveShipmentPage = () => {
 
                         {PO.items.map((item, index) => {
 
-                            const product = PO.productDetails?.find(
-                                product => product._id === item.productId
-                            );
-
                             return (
                                 <div
                                     key={item._id || item.productId}
@@ -281,10 +276,10 @@ const ReceiveShipmentPage = () => {
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                         <div>
                                             <h3 className="text-white font-medium">
-                                                {product?.name || "Unknown Product"}
+                                                {item.productId?.name || "Unknown Product"}
                                             </h3>
                                             <p className="text-xs text-slate-400 mt-1">
-                                                SKU: {product?.sku || "N/A"}
+                                                SKU: {item.productId?.sku || "N/A"}
                                             </p>
                                         </div>
 

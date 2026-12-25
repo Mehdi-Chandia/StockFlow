@@ -51,3 +51,10 @@ export const createPO= async (data: CreatePoFormData)=>{
 
     return response.data;
 }
+
+// get stats
+export const getPoStats= async ()=>{
+    const response= await api.get("/purchase-order/stats")
+
+    return response.data;
+}

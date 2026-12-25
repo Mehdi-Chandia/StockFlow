@@ -73,7 +73,9 @@ export const getPurchaseOrder = AsyncHandler(
       throw new ApiError(400, "PO ID not found");
     }
 
-    const po = await PurchaseOrder.findById(poId);
+    const po = await PurchaseOrder.findById(poId)
+    .populate("warehouseId", "name")
+    .populate("items.productId", "name sku brand")
 
     if (!po) {
       throw new ApiError(400, "invalid po ID");
@@ -191,7 +193,7 @@ if (searchTerm) {
 
     const result = await PurchaseOrder.aggregate(pipeline);
     if (result.length === 0) {
-      console.log("nothing founc");
+      console.log("nothing found");
     } else {
       console.log("pos found ", result);
     }
@@ -378,4 +380,59 @@ export const submitPurchaseOrder= AsyncHandler(async (req: Request, res: Respons
     new ApiResponse(200, "Purchase order submitted for approval", PO)
   )
 
+})
+
+// get stats
+export const getPurchaseOrderStats= AsyncHandler(async (req: Request, res: Response)=>{
+
+  const stats= await PurchaseOrder.aggregate([
+        {
+            $group:{
+                _id: null,
+
+                totalPO:{
+                    $sum:1
+                },
+
+                pendingPO:{
+                    $sum:{
+                        $cond:[
+                            {$eq: ["$status", "PENDING"]},
+                            1,
+                            0
+                        ]
+                    }
+                },
+                cancelledPO:{
+                    $sum:{
+                        $cond:[
+                            {$eq: ["$status", "CANCELLED"]},
+                            1,
+                            0
+                        ]
+                    }
+                },
+                receivedPO:{
+                    $sum:{
+                        $cond:[
+                            {$eq: ["$status", "RECEIVED"]},
+                            1,
+                            0
+                        ]
+                    }
+                },
+            }
+        }
+    ])
+
+    const result= stats[0] || {
+        totalPO: 0,
+        pendingPO: 0,
+        cancelledPO: 0,
+        receivedPO: 0
+    }
+
+    return res.json(
+        new ApiResponse(200, "PO stats calculated", result)
+    )
 })

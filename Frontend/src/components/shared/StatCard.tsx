@@ -1,10 +1,15 @@
 import { Package, Boxes, Truck, ShoppingCart } from "lucide-react";
+import type { DashboardStats } from "../../types/globalTypes";
 
-const StatCard = () => {
-const stats = [
+interface props{
+  stats: DashboardStats
+}
+
+const StatCard = ({stats}: props) => {
+const Stats = [
   {
     title: "Total Products",
-    value: "2,589",
+    value: stats.totoalProds,
     icon: Package,
     iconColor: "text-[#22D3EE]",
     iconBg: "bg-[#22D3EE]/10",
@@ -13,7 +18,7 @@ const stats = [
   },
   {
     title: "Total Inventory",
-    value: "12,480",
+    value: "1250",
     icon: Boxes,
     iconColor: "text-[#818CF8]",
     iconBg: "bg-[#818CF8]/10",
@@ -22,7 +27,7 @@ const stats = [
   },
   {
     title: "Shipments",
-    value: "846",
+    value: stats.totalShipments,
     icon: Truck,
     iconColor: "text-[#F59E0B]",
     iconBg: "bg-[#F59E0B]/10",
@@ -31,7 +36,7 @@ const stats = [
   },
   {
     title: "Orders",
-    value: "3,742",
+    value: stats.totalOrders,
     icon: ShoppingCart,
     iconColor: "text-[#A78BFA]",
     iconBg: "bg-[#A78BFA]/10",
@@ -43,7 +48,7 @@ const stats = [
   return (
     <div className="grid grid-cols-4 gap-4 p-4">
       {/* card 1 */}
-      {stats.map((stat) => {
+      {Stats.map((stat) => {
         const Icon = stat.icon;
         return (
           <div key={stat.title}

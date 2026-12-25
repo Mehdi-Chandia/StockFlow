@@ -51,7 +51,7 @@ const ShipmentHistory = () => {
             />
         </section>
         {/* list */}
-        <section>
+        <section className="mt-2">
             <ListShipment
             page={page}
             setPage={setPage}

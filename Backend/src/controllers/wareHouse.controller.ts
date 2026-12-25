@@ -233,3 +233,50 @@ export const updateWareHouse= AsyncHandler( async (req:Request, res:Response)=>{
     new ApiResponse(200, "wareHouse updated successfully", null)
    )
 })
+
+// get stats
+export const getStats= AsyncHandler (async (req: Request, res: Response)=>{
+    const stats= await WareHouse.aggregate([
+        {
+            $group:{
+                _id: null,
+
+                totalWH: {
+                    $sum:1
+                },
+                activeWH:{
+                    $sum:{
+                        $cond:[
+                            {$eq:["$status", "ACTIVE"]},
+                            1,
+                            0
+                        ]
+                    }
+                },
+                inactiveWH:{
+                    $sum:{
+                        $cond:[
+                            {$eq:["$status", "INACTIVE"]},
+                            1,
+                            0
+                        ]
+                    }
+                },
+                totalCities:{
+                    $sum:1
+                }
+            }
+        }
+    ])
+
+    const result = stats[0] || {
+            totalWH: 0,
+            activeWH: 0,
+            inactiveWH: 0,
+            totalCities: 0
+        };
+    
+        return res.status(200).json(
+            new ApiResponse(200, "warehouse statistics calculated", result)
+        );
+})

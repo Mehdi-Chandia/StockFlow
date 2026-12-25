@@ -95,3 +95,10 @@ export const createProduct=async (data: FormData)=>{
 
     return response?.data;
 }
+
+// get product stats
+export const getProductStats= async ()=>{
+    const response= await api.get("/products/stats")
+
+    return response.data;
+}

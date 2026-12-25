@@ -1,15 +1,15 @@
 import PageHeader from "../../../components/common/PageHeader";
 import { ShoppingCart } from "lucide-react";
 import PurchaseOrderCards from "../components/PurchaseOrderCards";
-import { useState } from "react";
-import { PurchaseOrderStatus, type IPurchaseOrderList, type PoFilters } from "../types/PurchaseOrder";
+import { useEffect, useState } from "react";
+import { PurchaseOrderStatus, type IPurchaseOrderList, type PoFilters, type PoStats } from "../types/PurchaseOrder";
 import PoSearchSection from "../components/PoSearchSection";
 import type { POAction } from "../components/PoStatusMenu";
 import { useNavigate } from "react-router-dom";
 import PoListSection from "../components/PoListSection";
 import { getActionDetails } from "../utils/POutils";
 import ConfirmationModal from "../../../components/common/ConfirmationModal";
-import { approvePO, cancelPO, submitPO } from "../services/purchaseOrder";
+import { approvePO, cancelPO, getPoStats, submitPO } from "../services/purchaseOrder";
 import axios from "axios";
 
 
@@ -25,6 +25,12 @@ const PurchaseOrder = () => {
     const [selectedAction, setSelectedAction]=useState<POAction | null>(null)
     const [actionLoading, setActionLoading]=useState(false)
     const [updatedPO, setUpdatedPO]=useState<{poId:string, status:PurchaseOrderStatus} | null>(null)
+    const [PoStats, setPoStats]= useState<PoStats>({
+      totalPO: 0,
+      pendingPO: 0,
+      cancelledPO: 0,
+      receivedPO: 0
+    })
 
     const navigate=useNavigate();
 
@@ -87,6 +93,21 @@ const PurchaseOrder = () => {
     }
 
 
+    // get PO stats
+    useEffect(() => {
+    const getStats= async ()=>{
+      try {
+        const response = await getPoStats()
+        setPoStats(response.data)
+      } catch (error) {
+        if (axios.isAxiosError(error)) {
+          console.log("error while fetching PO stats", error.response?.data);
+        }
+      }
+    }
+    getStats()
+    }, [])
+
   return (
     <div className="p-4">
       {/* confirmation modal */}
@@ -122,7 +143,9 @@ const PurchaseOrder = () => {
       </section>
       {/* stat cards */}
       <section>
-        <PurchaseOrderCards/>
+        <PurchaseOrderCards
+        stats={PoStats}
+        />
       </section>
       {/* search section */}
       <section className="mt-3">

@@ -3,7 +3,7 @@ import type { orderType } from "./order.model.js";
 
 export interface IInvoice{
     _id?: mongoose.Types.ObjectId,
-    orderId: mongoose.Types.ObjectId,
+    orderId: string,
     customerName: string,
     customerPhone?: string,
     invoiceId: string,
@@ -19,8 +19,7 @@ export interface IInvoice{
 
 const invoiceSchema= new mongoose.Schema<IInvoice>({
     orderId:{
-        type: mongoose.Schema.Types.ObjectId,
-        ref:"Order",
+        type: String,
         required: true
     },
     customerName:{

@@ -17,6 +17,13 @@ export const getInventories= async (page: number, limit: number, filters: Invent
     return response.data.data;
 }
 
+// list inv for other use
+export const listInv= async ()=>{
+    const response= await api.get("/inventory/list")
+
+    return response.data;
+}
+
 // update inventory handler
 export const updateInventoryStatus=async (status: InventoryStatus, inventoryId: string)=>{
     const response= await api.patch(`/inventory/${inventoryId}/status/update`, status)

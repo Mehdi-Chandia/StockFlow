@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ProductCards from "../components/ProductCards";
 import ProductHeader from "../components/ProductHeader";
 import ProductList from "../components/ProductList";
 import ProductSearcSection from "../components/ProductSearchSection";
 import {
+  getProductStats,
   updateProductStatus,
   type ProductFilters,
 } from "../services/productService";
-import type { IProduct, ProductStatus } from "../types/product";
+import type { IProduct, ProductStats, ProductStatus } from "../types/product";
 import ProductStatusModal from "../components/ProductStatusModal";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -28,6 +29,13 @@ const ProductPage = () => {
     productId: string;
     status: ProductStatus;
   } | null>(null);
+
+  const [productStats, setProductStats]= useState<ProductStats>({
+     totalProducts: 0,
+  activeProds: 0,
+  inactiveProds: 0,
+  totalStockValue: 0,
+  })
 
   const handleStatusClick = (product: IProduct) => {
     setStatusModal({
@@ -69,6 +77,23 @@ const ProductPage = () => {
     setPage(1);
   };
 
+  useEffect(() => {
+  // get product stats
+  const getStats= async ()=>{
+    try {
+      const response= await getProductStats()
+      setProductStats(response.data)
+      console.log("stats", response.data);
+      
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        console.log("error while fetching stats", error.response?.data);
+      }
+    }
+  }
+  getStats()
+  }, [])
+
   return (
     <div className="flex flex-col gap-4 p-4">
       {statusModal && (
@@ -85,7 +110,9 @@ const ProductPage = () => {
       </section>
       {/* cards */}
       <section>
-        <ProductCards />
+        <ProductCards 
+        stats={productStats!}
+        />
       </section>
       {/* Search and filter Section */}
       <section>

@@ -56,7 +56,7 @@ const userSchema=new mongoose.Schema<IUser> ({
     },
     warehouse:{
         type:mongoose.Schema.Types.ObjectId,
-        ref:"Warehouse",
+        ref:"WareHouse",
         // required:true
     },
     status: {

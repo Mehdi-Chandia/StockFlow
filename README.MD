@@ -369,3 +369,17 @@ also added the view single inventory
 
 ---
 
+
+### Day 22
+
+- After the Shipment list section completed moved to the receive shipment section designed its UI components and added the functionality to receive shipments and update their status and also update the inventory and stock movements and audit logs
+- then move to the remaining modules like orders and invoices and audit logs and stock movements and added their basic structure and designed their UI components
+- added their basic functionality like searching filtering creating and listing and viewing their details and also added the pagination for them
+- after completing the basic structure of all the modules moved to the final part of this project which is the dashboard and its different sections like inventory overview, recent activities, top products and warehouse stock level update them with acutal data.
+
+
+**In Progress:** Now its time to polish the Project.
+
+**Challenges:** it was really good experience of implementing all these modules and their things like searching and listing all these were new things for me so it was a good experience now will move to the another interesting part which is making this project professional.
+
+---

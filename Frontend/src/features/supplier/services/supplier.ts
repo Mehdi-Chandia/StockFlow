@@ -45,3 +45,10 @@ export const createSupplier= async (data: CreateSupplierData)=>{
 
     return response.data;
 }
+
+// get stats
+export const getSupplierStats= async ()=>{
+    const response= await api.get("/supplier/stats")
+
+    return response.data;
+}

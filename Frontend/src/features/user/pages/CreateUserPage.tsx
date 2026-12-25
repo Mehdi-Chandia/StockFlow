@@ -7,7 +7,7 @@ import {
 } from "../schemas/createUserSchema";
 import { Layers, Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getWareHouses } from "../../warehouse/services/warehouseService";
+import { getWarehousesForPO } from "../../warehouse/services/warehouseService";
 import type { WarehouseI } from "../../warehouse/types/warehouse";
 import axios from "axios";
 import { createUser } from "../services/createUserService";
@@ -43,10 +43,10 @@ const CreateUserPage = () => {
   useEffect(() => {
     const fetchWarehouses = async () => {
       try {
-        const data = await getWareHouses();
-        console.log("warehouse data ", data.data);
+        const data = await getWarehousesForPO();
+        console.log("warehouse data ", data.data.warehouses);
 
-        setWarehouses(data);
+        setWarehouses(data.data.warehouses);
       } catch (error) {
         console.error("Failed to fetch warehouses:", error);
       } finally {

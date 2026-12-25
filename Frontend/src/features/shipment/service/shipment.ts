@@ -58,3 +58,10 @@ export const receiveShipment= async (data: RevShipment)=>{
 
     return response.data;
 }
+
+// get shipment stats
+export const getShipmentStats= async ()=>{
+    const response= await api.get("/shipment/stats")
+
+    return response.data;
+}
